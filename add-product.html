@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enter Product</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --ink: #1a1611;
+    --accent: #c8a96e;
+    --muted: #9a8f82;
+    --card-bg: #fdfaf5;
+    --border: #e0d8cc;
+    --shadow: rgba(26,22,17,0.08);
+    --success: #4a7c59;
+    --success-bg: #eef4f0;
+    --error: #8b3a3a;
+    --error-bg: #f8f0f0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .header-left h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+
+  .header-left h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header-meta {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 2;
+    text-align: right;
+  }
+
+  .header-meta span {
+    display: block;
+  }
+
+  .back-btn {
+    display: inline-block;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+
+  .back-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .back-btn::before {
+    content: '← ';
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    padding: 60px 40px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .form-label-row {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .form-label-row::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 48px;
+  }
+
+  .form-section {
+    margin-bottom: 40px;
+  }
+
+  .form-section-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .form-row.single {
+    grid-template-columns: 1fr;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field label {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field label .required {
+    color: var(--accent);
+    margin-left: 3px;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    border-color: var(--ink);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--border);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.7;
+  }
+
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a8f82' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .field .hint {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    line-height: 1.5;
+    opacity: 0.75;
+  }
+
+  /* Image preview */
+  .image-preview {
+    margin-top: 10px;
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--border);
+    border: 1px dashed var(--border);
+    overflow: hidden;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-preview.visible {
+    display: flex;
+  }
+
+  .image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-preview .preview-placeholder {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Submit area */
+  .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .cancel-link {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .cancel-link:hover {
+    color: var(--ink);
+  }
+
+  .submit-btn {
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    color: var(--bg);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 12px 32px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .submit-btn.loading .spinner {
+    display: block;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Status messages */
+  .status-message {
+    display: none;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    border: 1px solid;
+  }
+
+  .status-message.success {
+    background: var(--success-bg);
+    border-color: #c0d9c8;
+    color: var(--success);
+  }
+
+  .status-message.error {
+    background: var(--error-bg);
+    border-color: #e0c0c0;
+    color: var(--error);
+  }
+
+  .status-message.visible {
+    display: block;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .status-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  /* Redirect countdown */
+  .redirect-info {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+    margin-top: 8px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 40px 20px 30px; flex-direction: column; align-items: flex-start; }
+    .header-meta { text-align: left; }
+    main { padding: 40px 20px; }
+    .form-card { padding: 28px 20px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Enter<br><em>Product</em></h1>
+  </div>
+  <div class="header-meta">
+    <span>Add to Collection</span>
+    <span>Fill all required fields</span>
+    <a href="index.html" class="back-btn" style="display:inline-block;margin-top:8px;">Back to Products</a>
+  </div>
+</header>
+
+<main>
+  <div class="form-label-row">New product entry</div>
+
+  <div id="status-success" class="status-message success">
+    <div class="status-title">Product submitted</div>
+    <div>Your product has been added to the sheet and will appear in the marketplace shortly.</div>
+    <div class="redirect-info" id="redirect-countdown">Redirecting to products in <span id="countdown-num">3</span>…</div>
+  </div>
+
+  <div id="status-error" class="status-message error">
+    <div class="status-title">Submission failed</div>
+    <div id="error-detail">Something went wrong. Please try again or check your connection.</div>
+  </div>
+
+  <div class="form-card" id="form-card">
+
+    <!-- ── Core Details ── -->
+    <div class="form-section">
+      <div class="form-section-title">Core details</div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Name <span class="required">*</span></label>
+          <input type="text" id="field-name" name="name" placeholder="Product name" required>
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <input type="text" id="field-category" name="category" placeholder="e.g. Apparel, Home, Wellness">
+        </div>
+      </div>
+
+      <div class="form-row single">
+        <div class="field">
+          <label>Description</label>
+          <textarea id="field-description" name="description" placeholder="Brief description shown under the product name…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Pricing & Display ── -->
+    <div class="form-section">
+      <div class="form-section-title">Pricing &amp; display</div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Price <span class="required">*</span></label>
+          <input type="number" id="field-price" name="price" placeholder="0.00" step="0.01" min="0" required>
+          <span class="hint">Numeric value in USD — do not include the $ symbol.</span>
+        </div>
+        <div class="field">
+          <label>Badge</label>
+          <input type="text" id="field-badge" name="badge" placeholder="e.g. New, Sale, Limited">
+          <span class="hint">Short label shown as an overlay on the product image.</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Featured</label>
+          <select id="field-featured" name="featured">
+            <option value="false">No — standard card</option>
+            <option value="true">Yes — wide featured card</option>
+          </select>
+          <span class="hint">Featured products span two columns in the grid.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Image ── -->
+    <div class="form-section">
+      <div class="form-section-title">Image</div>
+
+      <div class="form-row single">
+        <div class="field">
+          <label>Image URL</label>
+          <input type="url" id="field-image" name="image" placeholder="https://…">
+          <span class="hint">Direct URL to a publicly accessible image. Recommended ratio: 4:3 (standard) or 16:7 (featured).</span>
+          <div class="image-preview" id="image-preview">
+            <img id="preview-img" src="" alt="Preview">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Actions ── -->
+    <div class="form-actions">
+      <a href="index.html" class="cancel-link">Cancel</a>
+      <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">
+        <span class="spinner"></span>
+        <span class="btn-label">Submit Product</span>
+      </button>
+    </div>
+
+  </div><!-- /.form-card -->
+</main>
+
+<footer>
+  <span>© 2026 Your Store</span>
+  <span>All prices in USD</span>
+</footer>
+
+<script>
+  // ──────────────────────────────────────────────
+  // GOOGLE APPS SCRIPT WEB APP URL
+  // Replace with your deployed Apps Script URL.
+  // ──────────────────────────────────────────────
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyaoace-6aZMyNz9RcuLlUtVGYWLjbvbE0gl97qfrwFgSSIVN6tGdONZL7zhpCt7KRb/exec";
+
+  // ── Image preview ──
+  const imageInput = document.getElementById('field-image');
+  const previewWrap = document.getElementById('image-preview');
+  const previewImg = document.getElementById('preview-img');
+
+  imageInput.addEventListener('input', () => {
+    const url = imageInput.value.trim();
+    if (url) {
+      previewImg.src = url;
+      previewImg.onload = () => previewWrap.classList.add('visible');
+      previewImg.onerror = () => previewWrap.classList.remove('visible');
+    } else {
+      previewWrap.classList.remove('visible');
+    }
+  });
+
+  // ── Collect field values into an object ──
+  function collectFormData() {
+    return {
+      name:        document.getElementById('field-name').value.trim(),
+      category:    document.getElementById('field-category').value.trim(),
+      description: document.getElementById('field-description').value.trim(),
+      price:       document.getElementById('field-price').value.trim(),
+      badge:       document.getElementById('field-badge').value.trim(),
+      featured:    document.getElementById('field-featured').value,
+      image:       document.getElementById('field-image').value.trim(),
+    };
+  }
+
+  // ── Validate required fields ──
+  function validate(data) {
+    if (!data.name)  { alert('Product name is required.'); document.getElementById('field-name').focus(); return false; }
+    if (!data.price) { alert('Price is required.'); document.getElementById('field-price').focus(); return false; }
+    return true;
+  }
+
+  // ── UI state helpers ──
+  const submitBtn = document.getElementById('submit-btn');
+
+  function setLoading(on) {
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle('loading', on);
+    submitBtn.querySelector('.btn-label').textContent = on ? 'Submitting…' : 'Submit Product';
+  }
+
+  function showSuccess() {
+    document.getElementById('status-success').classList.add('visible');
+    document.getElementById('form-card').style.opacity = '0.4';
+    document.getElementById('form-card').style.pointerEvents = 'none';
+
+    // Countdown redirect
+    let secs = 3;
+    const countEl = document.getElementById('countdown-num');
+    const interval = setInterval(() => {
+      secs--;
+      countEl.textContent = secs;
+      if (secs <= 0) {
+        clearInterval(interval);
+        window.location.href = 'index.html';
+      }
+    }, 1000);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('status-error');
+    document.getElementById('error-detail').textContent = msg || 'Something went wrong. Please try again.';
+    el.classList.add('visible');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function clearMessages() {
+    document.getElementById('status-success').classList.remove('visible');
+    document.getElementById('status-error').classList.remove('visible');
+  }
+
+  // ── Submit handler ──
+  async function handleSubmit() {
+    clearMessages();
+    const data = collectFormData();
+    if (!validate(data)) return;
+
+    setLoading(true);
+
+    // Build URL params from form data
+    const params = new URLSearchParams(data);
+    const url = `${WEB_APP_URL}?${params.toString()}`;
+
+    try {
+      const res = await fetch(url, { method: 'GET', mode: 'no-cors' });
+      // no-cors means we can't read the response body, but a network-level
+      // error will still throw. Treat a completed fetch as success.
+      setLoading(false);
+      showSuccess();
+    } catch (err) {
+      setLoading(false);
+      showError('Network error — could not reach the submission endpoint. Check that your Apps Script URL is correct and the script is deployed as a Web App accessible to "Anyone".');
+      console.error(err);
+    }
+  }
+</script>
+</body>
+</html>
